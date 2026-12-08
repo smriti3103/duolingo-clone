@@ -1,0 +1,17 @@
+// This file is needed to support autocomplete for process.env
+export {};
+
+declare global {
+  namespace NodeJS {
+    interface ProcessEnv {
+      // supabase postgres db uri
+      DATABASE_URL: string;
+
+      // public app url
+      NEXT_PUBLIC_APP_URL: string;
+
+      // clerk admin user id(s) separated by comma (,)
+      CLERK_ADMIN_IDS: string;
+    }
+  }
+}
