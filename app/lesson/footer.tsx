@@ -12,6 +12,7 @@ type FooterProps = {
   status: "correct" | "wrong" | "none" | "completed";
   disabled?: boolean;
   lessonId?: number;
+  feedbackText?: string;
 };
 
 export const Footer = ({
@@ -19,6 +20,7 @@ export const Footer = ({
   status,
   disabled,
   lessonId,
+  feedbackText,
 }: FooterProps) => {
   const router = useRouter();
 
@@ -35,16 +37,30 @@ export const Footer = ({
     >
       <div className="mx-auto flex h-full max-w-[1140px] items-center justify-between px-6 lg:px-10">
         {status === "correct" && (
-          <div className="flex items-center text-base font-bold text-green-500 lg:text-2xl">
-            <CheckCircle className="mr-4 h-6 w-6 lg:h-10 lg:w-10" />
-            Nicely done!
+          <div className="flex items-center text-base font-bold text-green-600 lg:text-2xl">
+            <CheckCircle className="mr-4 h-6 w-6 shrink-0 lg:h-10 lg:w-10" />
+            <div className="flex flex-col">
+              <span>Nicely done!</span>
+              {feedbackText && (
+                <span className="text-xs font-medium text-green-700 lg:text-base">
+                  {feedbackText}
+                </span>
+              )}
+            </div>
           </div>
         )}
 
         {status === "wrong" && (
-          <div className="flex items-center text-base font-bold text-rose-500 lg:text-2xl">
-            <XCircle className="mr-4 h-6 w-6 lg:h-10 lg:w-10" />
-            Try again.
+          <div className="flex items-center text-base font-bold text-rose-600 lg:text-2xl">
+            <XCircle className="mr-4 h-6 w-6 shrink-0 lg:h-10 lg:w-10" />
+            <div className="flex flex-col">
+              <span>Not quite right</span>
+              {feedbackText && (
+                <span className="text-xs font-medium text-rose-700 lg:text-base">
+                  {feedbackText}
+                </span>
+              )}
+            </div>
           </div>
         )}
 

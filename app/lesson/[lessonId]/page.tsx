@@ -40,6 +40,7 @@ const LessonIdPage = async ({ params }: LessonIdPageProps) => {
       initialLessonChallenges={lesson.challenges}
       initialHearts={userProgress.hearts}
       initialPercentage={initialPercentage}
+      courseTitle={userProgress.activeCourse?.title}
     />
   );
 };
