@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Confetti from "react-confetti";
-import { useAudio, useWindowSize, useMount } from "react-use";
+import { useWindowSize, useMount } from "react-use";
 import { toast } from "sonner";
 
 import { upsertChallengeProgress } from "@/actions/challenge-progress";
@@ -37,16 +37,9 @@ export const Quiz = ({
   initialLessonId,
   initialLessonChallenges,
 }: QuizProps) => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [correctAudio, _c, correctControls] = useAudio({ src: "/correct.wav" });
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [incorrectAudio, _i, incorrectControls] = useAudio({
-    src: "/incorrect.wav",
-  });
-  const [finishAudio] = useAudio({
-    src: "/finish.mp3",
-    autoPlay: true,
-  });
+  const correctAudioRef = useRef<HTMLAudioElement | null>(null);
+  const incorrectAudioRef = useRef<HTMLAudioElement | null>(null);
+  const finishAudioRef = useRef<HTMLAudioElement | null>(null);
   const { width, height } = useWindowSize();
 
   const router = useRouter();
@@ -77,6 +70,26 @@ export const Quiz = ({
 
   const challenge = challenges[activeIndex];
   const options = challenge?.challengeOptions ?? [];
+
+  const playAudio = (audio: HTMLAudioElement | null) => {
+    if (!audio) return;
+    audio.currentTime = 0;
+    void audio.play().catch(() => {});
+  };
+
+  useEffect(() => {
+    if (!challenge) {
+      playAudio(finishAudioRef.current);
+    }
+  }, [challenge]);
+
+  const audioElements = (
+    <>
+      <audio ref={correctAudioRef} src="/correct.wav" preload="auto" />
+      <audio ref={incorrectAudioRef} src="/incorrect.wav" preload="auto" />
+      <audio ref={finishAudioRef} src="/finish.mp3" preload="auto" />
+    </>
+  );
 
   const onNext = () => {
     setActiveIndex((current) => current + 1);
@@ -117,7 +130,7 @@ export const Quiz = ({
               return;
             }
 
-            void correctControls.play();
+            playAudio(correctAudioRef.current);
             setStatus("correct");
             setPercentage((prev) =>
               challenges.length === 0 ? prev : prev + 100 / challenges.length
@@ -139,7 +152,7 @@ export const Quiz = ({
               return;
             }
 
-            void incorrectControls.play();
+            playAudio(incorrectAudioRef.current);
             setStatus("wrong");
 
             if (!response?.error) setHearts((prev) => Math.max(prev - 1, 0));
@@ -152,7 +165,7 @@ export const Quiz = ({
   if (!challenge) {
     return (
       <>
-        {finishAudio}
+        {audioElements}
         <Confetti
           recycle={false}
           numberOfPieces={500}
@@ -203,8 +216,7 @@ export const Quiz = ({
 
   return (
     <>
-      {incorrectAudio}
-      {correctAudio}
+      {audioElements}
       <Header hearts={hearts} percentage={percentage} />
 
       <div className="flex-1">

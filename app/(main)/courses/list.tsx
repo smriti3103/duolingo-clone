@@ -25,7 +25,16 @@ export const List = ({ courses, activeCourseId }: ListProps) => {
     if (id === activeCourseId) return router.push("/learn");
 
     startTransition(() => {
-      upsertUserProgress(id).catch(() => toast.error("Something went wrong."));
+      upsertUserProgress(id)
+        .then(() => {
+          router.push("/learn");
+        })
+        .catch((err) => {
+          console.error("Failed to select course:", err);
+          toast.error(
+            err instanceof Error ? err.message : "Something went wrong."
+          );
+        });
     });
   };
 
